@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Turmas — Escola — Gestão & Secretaria</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/school.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const SHIFTS = ['morning', 'afternoon', 'evening'];
+    const field = 'h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const s = School.get();
+      const cards = s.classes.map(function (c) {
+        return UI.classCard(c, Query.teacherName(s.teachers, c.teacherId), Query.studentsInClass(s.students, c.id).length, { attrs: 'data-open-class="' + c.id + '"' });
+      }).join('');
+      const action = '<button type="button" data-new-class class="flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('plus', { size: 16 }) + ' ' + t('classes.new') + '</button>';
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('classes.title'), subtitle: t('classes.subtitle'), action: action }) +
+        '<div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">' + cards + '</div>' +
+        '<div id="modal-host"></div>';
+    };
+
+    function lbl(txt) { return '<label class="mb-1.5 block text-sm font-medium text-heading">' + txt + '</label>'; }
+
+    function info(label, value) {
+      return '<div class="rounded-xl border border-themed p-3"><p class="text-xs text-muted">' + label + '</p><p class="mt-0.5 text-sm font-semibold text-heading">' + value + '</p></div>';
+    }
+
+    document.addEventListener('click', function (e) {
+      const t = UI.t;
+      const s = School.get();
+      if (e.target.closest('[data-new-class]')) {
+        const teacherOpts = s.teachers.map(function (te) { return '<option value="' + te.id + '">' + te.name + '</option>'; }).join('');
+        const shiftOpts = SHIFTS.map(function (sh) { return '<option value="' + sh + '">' + t('classes.shifts.' + sh) + '</option>'; }).join('');
+        const body =
+          '<form data-class-form class="space-y-4">' +
+          '<div class="grid gap-4 sm:grid-cols-2"><div>' + lbl(t('classes.fields.name')) + '<input name="name" required placeholder="5º Ano A" class="' + field + '"/></div>' +
+          '<div>' + lbl(t('classes.fields.grade')) + '<input name="grade" required placeholder="5º Ano" class="' + field + '"/></div></div>' +
+          '<div class="grid gap-4 sm:grid-cols-3"><div>' + lbl(t('classes.fields.shift')) + '<select name="shift" class="' + field + '">' + shiftOpts + '</select></div>' +
+          '<div>' + lbl(t('classes.fields.room')) + '<input name="room" placeholder="Sala 12" class="' + field + '"/></div>' +
+          '<div>' + lbl(t('classes.fields.teacher')) + '<select name="teacherId" class="' + field + '">' + teacherOpts + '</select></div></div>' +
+          '<p data-form-error class="hidden rounded-lg bg-error-50 px-4 py-2 text-sm text-error-600 dark:bg-error-500/15 dark:text-error-500"></p>' +
+          '<div class="flex justify-end gap-2 pt-2"><button type="button" data-modal-close class="rounded-lg border border-themed px-4 py-2 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + t('common.cancel') + '</button>' +
+          '<button type="submit" class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">' + t('common.save') + '</button></div></form>';
+        document.getElementById('modal-host').innerHTML = UI.modal('class-modal', { title: t('classes.newTitle'), size: 'lg', body: body });
+        UI.openModal('class-modal');
+        return;
+      }
+
+      const open = e.target.closest('[data-open-class]');
+      if (open) {
+        const cls = s.classes.find(function (c) { return c.id === Number(open.getAttribute('data-open-class')); });
+        const students = Query.studentsInClass(s.students, cls.id);
+        const subjectsBadges = cls.subjectIds.map(function (id) { return UI.badge(Query.subjectName(s.subjects, id), 'brand'); }).join('');
+        const studentCards = students.map(function (st) { return UI.studentCard(st); }).join('');
+        const body =
+          '<div class="space-y-5"><div class="grid grid-cols-2 gap-3 sm:grid-cols-4">' +
+          info(t('classes.fields.shift'), t('classes.shifts.' + cls.shift)) +
+          info(t('classes.fields.room'), cls.room) +
+          info(t('classes.fields.teacher'), Query.teacherName(s.teachers, cls.teacherId)) +
+          info(t('classes.students'), String(students.length)) + '</div>' +
+          '<div><p class="mb-2 text-sm font-semibold text-heading">' + t('classes.grid') + '</p><div class="flex flex-wrap gap-1.5">' + subjectsBadges + '</div></div>' +
+          '<div><p class="mb-2 text-sm font-semibold text-heading">' + t('classes.studentsList') + '</p><div class="grid max-h-72 gap-2 overflow-y-auto sm:grid-cols-2">' + studentCards + '</div></div></div>';
+        document.getElementById('modal-host').innerHTML = UI.modal('class-detail', { title: cls.name, subtitle: cls.grade, size: 'lg', body: body });
+        UI.openModal('class-detail');
+        return;
+      }
+    });
+
+    document.addEventListener('submit', function (e) {
+      const f = e.target.closest('[data-class-form]');
+      if (!f) return;
+      e.preventDefault();
+      const t = UI.t;
+      const s = School.get();
+      const d = Object.fromEntries(new FormData(f).entries());
+      const err = f.querySelector('[data-form-error]');
+      if (!d.name || !d.grade) { err.textContent = t('classes.errors.name'); err.classList.remove('hidden'); return; }
+      School.addClass({
+        name: d.name, grade: d.grade, shift: d.shift, room: d.room,
+        teacherId: Number(d.teacherId), subjectIds: s.subjects.slice(0, 6).map(function (x) { return x.id; }),
+      });
+      UI.notify(t('classes.created'), 'success');
+      UI.closeModal('class-modal');
+      renderPage();
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

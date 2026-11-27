@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Painel — Escola — Gestão & Secretaria</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/school.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let charts = [];
+    const KIND_COLOR = { info: 'brand', event: 'success', warning: 'warning' };
+
+    window.renderPage = function () {
+      const t = UI.t;
+      const s = School.get();
+      const user = Auth.getUser();
+      const m = Query.computeMetrics(s.students, s.classes, s.attendance, s.grades, s.tuition);
+      const overdue = Query.overdueTuition(s.tuition);
+
+      const kpis =
+        UI.kpiCard({ title: t('dashboard.kpis.activeStudents'), value: m.activeStudents, icon: 'graduation-cap', accent: 'brand', trend: 'up', trendValue: '4%' }) +
+        UI.kpiCard({ title: t('dashboard.kpis.classes'), value: m.classes, icon: 'users', accent: 'info' }) +
+        UI.kpiCard({ title: t('dashboard.kpis.avgAttendance'), value: m.avgAttendance + '%', icon: 'calendar-check', accent: 'success', trend: 'up', trendValue: '2%' }) +
+        UI.kpiCard({ title: t('dashboard.kpis.defaultRate'), value: m.defaultRate + '%', icon: 'alert-triangle', accent: 'error', trend: 'down', trendValue: '1%' });
+
+      const announcements = '<ul class="mt-4 space-y-4">' + s.announcements.slice(0, 4).map(function (a) {
+        return '<li class="border-b border-themed pb-3 last:border-0 last:pb-0"><div class="flex items-center gap-2">' + UI.badge(t('announcements.kinds.' + a.kind), KIND_COLOR[a.kind]) + '<span class="text-xs text-muted">' + a.author + '</span></div>' +
+          '<p class="mt-1.5 text-sm font-medium text-heading">' + a.title + '</p><p class="mt-0.5 text-xs text-muted">' + a.body + '</p></li>';
+      }).join('') + '</ul>';
+
+      let overdueBlock;
+      if (overdue.length === 0) {
+        overdueBlock = '<p class="mt-6 text-center text-sm text-muted">' + t('dashboard.noOverdue') + '</p>';
+      } else {
+        overdueBlock = '<div class="mt-4 overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr class="border-b border-themed text-muted">' +
+          '<th class="pb-2 pr-4 font-medium">' + t('finance.columns.student') + '</th><th class="pb-2 pr-4 font-medium">' + t('finance.columns.competence') + '</th><th class="pb-2 text-right font-medium">' + t('finance.columns.amount') + '</th></tr></thead><tbody>' +
+          overdue.slice(0, 6).map(function (tt) {
+            return '<tr class="border-b border-themed last:border-0"><td class="py-3 pr-4 font-medium text-heading">' + Query.studentName(s.students, tt.studentId) + '</td>' +
+              '<td class="py-3 pr-4 text-muted">' + UI.fmtCompetence(tt.competence) + '</td><td class="py-3 text-right font-semibold text-error-600">' + UI.fmtCurrency(tt.amount) + '</td></tr>';
+          }).join('') + '</tbody></table></div>';
+      }
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('dashboard.title'), subtitle: t('dashboard.welcome', { name: (user && user.name) || '' }) }) +
+        '<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">' + kpis + '</div>' +
+        '<div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-3">' +
+        '<div class="surface-card rounded-2xl border p-5 xl:col-span-2"><h3 class="text-base font-semibold text-heading">' + t('dashboard.enrollmentTitle') + '</h3><div class="mt-4" id="chart-enrollment"></div></div>' +
+        '<div class="surface-card rounded-2xl border p-5"><h3 class="text-base font-semibold text-heading">' + t('dashboard.overallTitle') + '</h3><div class="mt-6 flex flex-col items-center"><div class="text-5xl font-bold text-brand-500">' + m.overallAverage.toFixed(1) + '</div><p class="mt-2 text-sm text-muted">' + t('dashboard.overallDesc') + '</p></div></div></div>' +
+        '<div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-3">' +
+        '<div class="surface-card rounded-2xl border p-5 xl:col-span-2"><h3 class="text-base font-semibold text-heading">' + t('dashboard.subjectAvgTitle') + '</h3><div class="mt-4" id="chart-subject"></div></div>' +
+        '<div class="surface-card rounded-2xl border p-5"><h3 class="text-base font-semibold text-heading">' + t('dashboard.announcements') + '</h3>' + announcements + '</div></div>' +
+        '<div class="mt-5 surface-card rounded-2xl border p-5"><div class="flex items-center justify-between"><h3 class="text-base font-semibold text-heading">' + t('dashboard.overdueTitle') + '</h3><a href="app-financeiro.html" class="text-sm font-medium text-brand-600 hover:text-brand-700">' + t('common.viewAll') + '</a></div>' + overdueBlock + '</div>';
+
+      renderCharts();
+    };
+
+    function renderCharts() {
+      if (typeof ApexCharts === 'undefined') return;
+      charts.forEach(function (c) { c.destroy(); });
+      charts = [];
+      const t = UI.t;
+      const s = School.get();
+      const dark = UIState.get().darkMode;
+      const baseText = dark ? '#98a2b3' : '#667085';
+      const grid = dark ? '#1f2937' : '#e4e7ec';
+      const common = {
+        chart: { fontFamily: 'Outfit, sans-serif', toolbar: { show: false }, foreColor: baseText },
+        grid: { borderColor: grid, strokeDashArray: 3 },
+        tooltip: { theme: dark ? 'dark' : 'light' },
+      };
+      const series = Data.ENROLLMENT_SERIES;
+      const subjAvg = Query.subjectAverageSeries(s.grades, s.subjects);
+
+      const enrEl = document.getElementById('chart-enrollment');
+      if (enrEl) {
+        const c = new ApexCharts(enrEl, Object.assign({}, common, {
+          chart: Object.assign({}, common.chart, { type: 'area', height: 300 }),
+          series: [{ name: t('dashboard.enrollmentLegend'), data: series.enrollments }],
+          xaxis: { categories: series.categories },
+          dataLabels: { enabled: false },
+          stroke: { curve: 'smooth', width: 2 },
+          fill: { type: 'gradient', gradient: { opacityFrom: 0.4, opacityTo: 0.05 } },
+          colors: ['#465fff'],
+        }));
+        c.render(); charts.push(c);
+      }
+      const subEl = document.getElementById('chart-subject');
+      if (subEl) {
+        const c = new ApexCharts(subEl, Object.assign({}, common, {
+          chart: Object.assign({}, common.chart, { type: 'bar', height: 320 }),
+          series: [{ name: t('grades.average'), data: subjAvg.map(function (x) { return x.average; }) }],
+          plotOptions: { bar: { horizontal: true, borderRadius: 4, barHeight: '60%', distributed: true } },
+          xaxis: { categories: subjAvg.map(function (x) { return x.subject; }), max: 10 },
+          legend: { show: false },
+          dataLabels: { enabled: true },
+          colors: ['#465fff', '#12b76a', '#f79009', '#f04438', '#0ba5ec', '#7592ff', '#039855', '#dc6803'],
+        }));
+        c.render(); charts.push(c);
+      }
+    }
+
+    window.onThemeChange = function () { setTimeout(renderCharts, 50); };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

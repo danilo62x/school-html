@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Financeiro — Escola — Gestão & Secretaria</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/school.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const STATUSES = ['paid', 'pending', 'overdue'];
+    const selectCls = 'h-11 rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+    let statusFilter = '';
+    let competence = '';
+
+    window.renderPage = function () {
+      const t = UI.t;
+      const s = School.get();
+      const competences = Array.from(new Set(s.tuition.map(function (tt) { return tt.competence; }))).sort().reverse();
+      const rows = s.tuition
+        .filter(function (tt) { return statusFilter ? tt.status === statusFilter : true; })
+        .filter(function (tt) { return competence ? tt.competence === competence : true; })
+        .sort(function (a, b) { return a.competence < b.competence ? 1 : -1; });
+
+      const kpis =
+        UI.kpiCard({ title: t('finance.kpis.received'), value: UI.fmtCurrency(Query.revenue(s.tuition, 'paid')), icon: 'dollar', accent: 'success' }) +
+        UI.kpiCard({ title: t('finance.kpis.pending'), value: UI.fmtCurrency(Query.revenue(s.tuition, 'pending')), icon: 'clock', accent: 'warning' }) +
+        UI.kpiCard({ title: t('finance.kpis.overdue'), value: UI.fmtCurrency(Query.revenue(s.tuition, 'overdue')), icon: 'alert-triangle', accent: 'error' }) +
+        UI.kpiCard({ title: t('finance.kpis.defaultRate'), value: Query.defaultRate(s.tuition, s.students) + '%', icon: 'percent', accent: 'brand' });
+
+      const statusOpts = '<option value="">' + t('finance.filters.allStatuses') + '</option>' +
+        STATUSES.map(function (st) { return '<option value="' + st + '"' + (statusFilter === st ? ' selected' : '') + '>' + t('finance.statuses.' + st) + '</option>'; }).join('');
+      const compOpts = '<option value="">' + t('finance.filters.allCompetences') + '</option>' +
+        competences.map(function (c) { return '<option value="' + c + '"' + (competence === c ? ' selected' : '') + '>' + c + '</option>'; }).join('');
+
+      const head =
+        '<tr class="border-b border-themed text-muted"><th class="px-5 py-3 font-medium">' + t('finance.columns.student') + '</th>' +
+        '<th class="px-5 py-3 font-medium">' + t('finance.columns.competence') + '</th>' +
+        '<th class="px-5 py-3 font-medium">' + t('finance.columns.amount') + '</th>' +
+        '<th class="px-5 py-3 font-medium">' + t('finance.columns.dueDate') + '</th>' +
+        '<th class="px-5 py-3 font-medium">' + t('finance.columns.status') + '</th><th class="px-5 py-3"></th></tr>';
+      let body;
+      if (rows.length === 0) body = '<tr><td colspan="6" class="px-5 py-10 text-center text-muted">' + t('common.noResults') + '</td></tr>';
+      else body = rows.slice(0, 40).map(function (tt) { return UI.tuitionRow(tt, Query.studentName(s.students, tt.studentId)); }).join('');
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('finance.title'), subtitle: t('finance.subtitle') }) +
+        '<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">' + kpis + '</div>' +
+        '<div class="mt-6 mb-4 flex flex-wrap gap-3"><select data-sel="status" class="' + selectCls + '">' + statusOpts + '</select><select data-sel="competence" class="' + selectCls + '">' + compOpts + '</select></div>' +
+        '<div class="surface-card overflow-hidden rounded-xl border"><div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div></div>';
+    };
+
+    document.addEventListener('change', function (e) {
+      const sel = e.target.closest('[data-sel]');
+      if (!sel) return;
+      if (sel.getAttribute('data-sel') === 'status') statusFilter = sel.value;
+      else competence = sel.value;
+      renderPage();
+    });
+
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-pay]');
+      if (!btn) return;
+      const t = UI.t;
+      School.registerPayment(Number(btn.getAttribute('data-pay')));
+      UI.notify(t('finance.paymentRegistered'), 'success');
+      renderPage();
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

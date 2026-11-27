@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Configurações — Escola — Gestão & Secretaria</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/school.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const field = 'h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+    let tabItems = [];
+    const notif = { email: true, sms: false, payments: true, grades: true };
+
+    function lbl(txt) { return '<label class="mb-1.5 block text-sm font-medium text-heading">' + txt + '</label>'; }
+
+    function profileTab() {
+      const t = UI.t, user = Auth.getUser() || {};
+      return (
+        '<form data-profile class="max-w-xl space-y-4"><div class="flex items-center gap-4">' + UI.avatar(null, user.name || '?', 'lg') +
+        '<button type="button" class="rounded-lg border border-themed px-4 py-2 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + t('settings.profile.changePhoto') + '</button></div>' +
+        '<div class="grid gap-4 sm:grid-cols-2"><div>' + lbl(t('settings.profile.name')) + '<input name="name" value="' + (user.name || '') + '" class="' + field + '"/></div><div>' + lbl(t('settings.profile.email')) + '<input name="email" type="email" value="' + (user.email || '') + '" class="' + field + '"/></div></div>' +
+        '<div class="grid gap-4 sm:grid-cols-2"><div>' + lbl(t('settings.profile.role')) + '<input name="role" value="' + (user.role || '') + '" class="' + field + '"/></div><div>' + lbl(t('settings.profile.school')) + '<input name="school" value="' + (user.school || '') + '" class="' + field + '"/></div></div>' +
+        '<button type="submit" class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">' + t('settings.profile.save') + '</button></form>'
+      );
+    }
+
+    function schoolTab() {
+      const t = UI.t;
+      return (
+        '<form data-school class="max-w-xl space-y-4"><div>' + lbl(t('settings.school.name')) + '<input name="name" value="Colégio Horizonte" class="' + field + '"/></div>' +
+        '<div class="grid gap-4 sm:grid-cols-2"><div>' + lbl(t('settings.school.cnpj')) + '<input name="cnpj" value="12.345.678/0001-90" class="' + field + '"/></div><div>' + lbl(t('settings.school.phone')) + '<input name="phone" value="+55 11 4000-1234" class="' + field + '"/></div></div>' +
+        '<div>' + lbl(t('settings.school.address')) + '<input name="address" value="Av. Paulista, 1000 — São Paulo, SP" class="' + field + '"/></div>' +
+        '<button type="submit" class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">' + t('common.save') + '</button></form>'
+      );
+    }
+
+    function yearTab() {
+      const t = UI.t;
+      const sys = [['bimester', t('settings.year.bimester')], ['trimester', t('settings.year.trimester')], ['semester', t('settings.year.semester')]];
+      const sysOpts = sys.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('');
+      return (
+        '<form data-year class="max-w-xl space-y-4"><div class="grid gap-4 sm:grid-cols-3"><div>' + lbl(t('settings.year.year')) + '<input name="year" value="2026" class="' + field + '"/></div>' +
+        '<div>' + lbl(t('settings.year.start')) + '<input name="start" type="date" value="2026-02-03" class="' + field + '"/></div>' +
+        '<div>' + lbl(t('settings.year.end')) + '<input name="end" type="date" value="2026-12-15" class="' + field + '"/></div></div>' +
+        '<div class="grid gap-4 sm:grid-cols-2"><div>' + lbl(t('settings.year.system')) + '<select name="system" class="' + field + '">' + sysOpts + '</select></div>' +
+        '<div>' + lbl(t('settings.year.passing')) + '<input name="passing" type="number" value="6" class="' + field + '"/></div></div>' +
+        '<button type="submit" class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">' + t('common.save') + '</button></form>'
+      );
+    }
+
+    function notificationsTab() {
+      const t = UI.t;
+      const row = function (k) {
+        return '<div class="flex items-center justify-between border-b border-themed py-4 last:border-0"><div><p class="text-sm font-medium text-heading">' + t('settings.notifications.' + k) + '</p><p class="text-xs text-muted">' + t('settings.notifications.' + k + 'Desc') + '</p></div>' + UI.switchToggle(notif[k], 'data-notif="' + k + '"') + '</div>';
+      };
+      return '<div class="max-w-xl">' + row('email') + row('sms') + row('payments') + row('grades') +
+        '<button type="button" data-save-notif class="mt-5 rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">' + t('common.save') + '</button></div>';
+    }
+
+    window.onTabChange = function (idx, wrap) {
+      wrap.querySelectorAll('[data-tab]').forEach(function (b, i) {
+        const active = i === idx;
+        b.className = 'flex items-center gap-2 whitespace-nowrap border-b-2 px-1 pb-3 text-sm font-medium transition ' +
+          (active ? 'border-brand-500 text-brand-600 dark:text-brand-400' : 'border-transparent text-muted hover:text-heading');
+      });
+      const panel = wrap.querySelector('[data-tab-panel]');
+      if (panel && tabItems[idx]) panel.innerHTML = tabItems[idx].content;
+    };
+
+    window.renderPage = function () {
+      const t = UI.t;
+      tabItems = [
+        { label: t('settings.tabs.profile'), icon: 'user', content: profileTab() },
+        { label: t('settings.tabs.school'), icon: 'building', content: schoolTab() },
+        { label: t('settings.tabs.year'), icon: 'calendar', content: yearTab() },
+        { label: t('settings.tabs.notifications'), icon: 'bell', content: notificationsTab() },
+      ];
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('settings.title'), subtitle: t('settings.subtitle') }) +
+        '<div class="surface-card rounded-2xl border p-6">' + UI.tabs(tabItems, 0) + '</div>';
+    };
+
+    document.addEventListener('submit', function (e) {
+      const t = UI.t;
+      const prof = e.target.closest('[data-profile]');
+      if (prof) {
+        e.preventDefault();
+        Auth.updateProfile({ name: prof.name.value, email: prof.email.value, role: prof.role.value, school: prof.school.value });
+        UI.notify(t('settings.profile.saved'), 'success');
+        Layout.updateTopbar();
+        return;
+      }
+      if (e.target.closest('[data-school]')) { e.preventDefault(); UI.notify(t('settings.school.saved'), 'success'); return; }
+      if (e.target.closest('[data-year]')) { e.preventDefault(); UI.notify(t('settings.year.saved'), 'success'); return; }
+    });
+
+    document.addEventListener('click', function (e) {
+      const t = UI.t;
+      if (e.target.closest('[data-save-notif]')) { UI.notify(t('settings.notifications.saved'), 'success'); return; }
+      const sw = e.target.closest('[data-notif]');
+      if (sw) {
+        const k = sw.getAttribute('data-notif');
+        notif[k] = !notif[k];
+        sw.setAttribute('aria-checked', String(notif[k]));
+        sw.className = 'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition ' + (notif[k] ? 'bg-brand-500' : 'bg-gray-300 dark:bg-gray-700');
+        sw.querySelector('span').className = 'inline-block h-4 w-4 transform rounded-full bg-white shadow-theme-xs transition ' + (notif[k] ? 'translate-x-6' : 'translate-x-1');
+      }
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

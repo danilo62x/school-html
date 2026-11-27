@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Frequência — Escola — Gestão & Secretaria</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/school.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const selectCls = 'h-11 rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+    let classId = 0;
+    let date = '';
+
+    function init() {
+      const s = School.get();
+      classId = s.classes[0] ? s.classes[0].id : 0;
+      date = Data.ATTENDANCE_DATES[Data.ATTENDANCE_DATES.length - 1];
+    }
+
+    function summaryCard(icon, color, label, value) {
+      return '<div class="surface-card flex items-center gap-3 rounded-xl border p-4">' + UI.icon(icon, { size: 20, className: color }) +
+        '<div><p class="text-lg font-bold text-heading">' + value + '</p><p class="text-xs text-muted">' + label + '</p></div></div>';
+    }
+
+    window.renderPage = function () {
+      const t = UI.t;
+      if (!classId) init();
+      const s = School.get();
+      const rows = Query.attendanceByClass(s.attendance, s.students, classId, date);
+      const present = rows.filter(function (r) { return (r.record ? r.record.status : 'present') === 'present'; }).length;
+      const absent = rows.filter(function (r) { return r.record && r.record.status === 'absent'; }).length;
+      const justified = rows.filter(function (r) { return r.record && r.record.status === 'justified'; }).length;
+
+      const classOpts = s.classes.map(function (c) { return '<option value="' + c.id + '"' + (c.id === classId ? ' selected' : '') + '>' + c.name + '</option>'; }).join('');
+      const dateOpts = Data.ATTENDANCE_DATES.map(function (d) { return '<option value="' + d + '"' + (d === date ? ' selected' : '') + '>' + UI.fmtDate(d) + '</option>'; }).join('');
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('attendance.title'), subtitle: t('attendance.subtitle') }) +
+        '<div class="mb-4 flex flex-wrap gap-3"><select data-sel="class" class="' + selectCls + '">' + classOpts + '</select><select data-sel="date" class="' + selectCls + '">' + dateOpts + '</select></div>' +
+        '<div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">' +
+        summaryCard('users', 'text-brand-500', t('attendance.total'), rows.length) +
+        summaryCard('check', 'text-success-600', t('attendance.statuses.present'), present) +
+        summaryCard('x', 'text-error-600', t('attendance.statuses.absent'), absent) +
+        summaryCard('file-text', 'text-warning-600', t('attendance.statuses.justified'), justified) + '</div>' +
+        UI.attendanceGrid(rows);
+    };
+
+    document.addEventListener('change', function (e) {
+      const sel = e.target.closest('[data-sel]');
+      if (!sel) return;
+      if (sel.getAttribute('data-sel') === 'class') classId = Number(sel.value);
+      else date = sel.value;
+      renderPage();
+    });
+
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-attendance]');
+      if (!btn) return;
+      const t = UI.t;
+      const sid = Number(btn.getAttribute('data-attendance'));
+      const status = btn.getAttribute('data-status');
+      School.setAttendance(sid, date, status);
+      UI.notify(t('attendance.saved'), 'success');
+      renderPage();
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

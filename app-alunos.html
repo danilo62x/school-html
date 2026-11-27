@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Alunos — Escola — Gestão & Secretaria</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/school.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const STATUSES = ['active', 'overdue', 'transferred'];
+    const RELATIONS = ['mother', 'father', 'guardian'];
+    const field = 'h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+    const selectCls = 'h-11 rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+    let page = 1;
+    const PER_PAGE = 8;
+    let editingId = null;
+    let drawerTab = 0;
+    let drawerStudentId = null;
+
+    window.onPageChange = function (p) { page = p; renderPage(); };
+
+    function filteredRows() {
+      const s = School.get();
+      return Query.filterStudents(s.students, s.filters);
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const s = School.get();
+      const f = s.filters;
+      const rows = filteredRows();
+      const total = Query.pageCount(rows.length, PER_PAGE);
+      if (page > total) page = total;
+      const pageRows = Query.paginate(rows, page, PER_PAGE);
+
+      const classOpts = '<option value="">' + t('students.filters.allClasses') + '</option>' +
+        s.classes.map(function (c) { return '<option value="' + c.id + '"' + (String(f.classId) === String(c.id) ? ' selected' : '') + '>' + c.name + '</option>'; }).join('');
+      const statusOpts = '<option value="">' + t('students.filters.allStatuses') + '</option>' +
+        STATUSES.map(function (st) { return '<option value="' + st + '"' + (f.status === st ? ' selected' : '') + '>' + t('students.statuses.' + st) + '</option>'; }).join('');
+
+      const controls =
+        '<div class="relative"><span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">' + icon('search', { size: 16 }) + '</span>' +
+        '<input data-filter="query" value="' + (f.query || '') + '" placeholder="' + t('students.searchPlaceholder') + '" class="' + selectCls + ' w-64 pl-9"/></div>' +
+        '<select data-filter="classId" class="' + selectCls + '">' + classOpts + '</select>' +
+        '<select data-filter="status" class="' + selectCls + '">' + statusOpts + '</select>';
+
+      const action = '<button type="button" data-new-student class="flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('plus', { size: 16 }) + ' ' + t('students.new') + '</button>';
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('students.title'), subtitle: t('students.subtitle'), action: action }) +
+        UI.filterBar(controls, t('common.clearFilters')) +
+        UI.studentTable(pageRows, s.classes) +
+        UI.pagination(page, total) +
+        '<div id="modal-host"></div>' +
+        UI.drawer('student-drawer', {});
+    };
+
+    // ---- Filters ----
+    document.addEventListener('input', function (e) {
+      const el = e.target.closest('[data-filter="query"]');
+      if (!el) return;
+      page = 1;
+      School.setFilters({ query: el.value });
+      // re-render but keep focus on the query input
+      renderPage();
+      const again = document.querySelector('[data-filter="query"]');
+      if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); }
+    });
+    document.addEventListener('change', function (e) {
+      const cls = e.target.closest('[data-filter="classId"]');
+      const st = e.target.closest('[data-filter="status"]');
+      if (cls) { page = 1; School.setFilters({ classId: cls.value ? Number(cls.value) : '' }); renderPage(); }
+      if (st) { page = 1; School.setFilters({ status: st.value }); renderPage(); }
+    });
+
+    document.addEventListener('click', function (e) {
+      const t = UI.t;
+      if (e.target.closest('[data-filter-reset]')) { page = 1; School.resetFilters(); renderPage(); return; }
+      if (e.target.closest('[data-new-student]')) { editingId = null; openStudentModal(null); return; }
+
+      const edit = e.target.closest('[data-edit-student]');
+      if (edit) { editingId = Number(edit.getAttribute('data-edit-student')); openStudentModal(editingId); return; }
+
+      const rm = e.target.closest('[data-remove-student]');
+      if (rm) { School.removeStudent(Number(rm.getAttribute('data-remove-student'))); UI.notify(t('students.removed'), 'success'); renderPage(); return; }
+
+      const open = e.target.closest('[data-open-student]');
+      if (open) { drawerStudentId = Number(open.getAttribute('data-open-student')); drawerTab = 0; openStudentDrawer(); return; }
+    });
+
+    // ---- Student modal (add / edit) ----
+    function openStudentModal(id) {
+      const t = UI.t;
+      const s = School.get();
+      const stu = id ? s.students.find(function (x) { return x.id === id; }) : null;
+      function lbl(txt) { return '<label class="mb-1.5 block text-sm font-medium text-heading">' + txt + '</label>'; }
+      const classOpts = s.classes.map(function (c) { return '<option value="' + c.id + '"' + (stu && stu.classId === c.id ? ' selected' : '') + '>' + c.name + '</option>'; }).join('');
+      const statusOpts = STATUSES.map(function (st) { return '<option value="' + st + '"' + (stu && stu.status === st ? ' selected' : '') + '>' + t('students.statuses.' + st) + '</option>'; }).join('');
+      const relOpts = RELATIONS.map(function (r) { return '<option value="' + r + '"' + (stu && stu.guardian.relation === r ? ' selected' : '') + '>' + t('students.relations.' + r) + '</option>'; }).join('');
+
+      const body =
+        '<form data-student-form class="space-y-4">' +
+        '<div class="grid gap-4 sm:grid-cols-2"><div>' + lbl(t('students.fields.name')) + '<input name="name" required value="' + (stu ? stu.name : '') + '" placeholder="Ana Souza" class="' + field + '"/></div>' +
+        '<div>' + lbl(t('students.fields.registration')) + '<input name="registration" required value="' + (stu ? stu.registration : '') + '" placeholder="2024-0142" class="' + field + '"/></div></div>' +
+        '<div class="grid gap-4 sm:grid-cols-3"><div>' + lbl(t('students.fields.class')) + '<select name="classId" class="' + field + '">' + classOpts + '</select></div>' +
+        '<div>' + lbl(t('students.fields.status')) + '<select name="status" class="' + field + '">' + statusOpts + '</select></div>' +
+        '<div>' + lbl(t('students.fields.birthDate')) + '<input name="birthDate" type="date" value="' + (stu ? stu.birthDate : '') + '" class="' + field + '"/></div></div>' +
+        '<div class="grid gap-4 sm:grid-cols-2"><div>' + lbl(t('students.fields.phone')) + '<input name="phone" value="' + (stu ? stu.phone : '') + '" placeholder="+55 11 90000-0000" class="' + field + '"/></div>' +
+        '<div>' + lbl(t('students.fields.email')) + '<input name="email" type="email" value="' + (stu ? stu.email : '') + '" placeholder="aluno@escola.com" class="' + field + '"/></div></div>' +
+        '<p class="pt-2 text-sm font-semibold text-heading">' + t('students.tabs.guardian') + '</p>' +
+        '<div class="grid gap-4 sm:grid-cols-2"><div>' + lbl(t('students.guardian.name')) + '<input name="guardianName" required value="' + (stu ? stu.guardian.name : '') + '" placeholder="Maria Souza" class="' + field + '"/></div>' +
+        '<div>' + lbl(t('students.guardian.relation')) + '<select name="guardianRelation" class="' + field + '">' + relOpts + '</select></div></div>' +
+        '<div class="grid gap-4 sm:grid-cols-2"><div>' + lbl(t('students.guardian.phone')) + '<input name="guardianPhone" value="' + (stu ? stu.guardian.phone : '') + '" placeholder="+55 11 90000-0000" class="' + field + '"/></div>' +
+        '<div>' + lbl(t('students.guardian.email')) + '<input name="guardianEmail" type="email" value="' + (stu ? stu.guardian.email : '') + '" placeholder="resp@email.com" class="' + field + '"/></div></div>' +
+        '<p data-form-error class="hidden rounded-lg bg-error-50 px-4 py-2 text-sm text-error-600 dark:bg-error-500/15 dark:text-error-500"></p>' +
+        '<div class="flex justify-end gap-2 pt-2"><button type="button" data-modal-close class="rounded-lg border border-themed px-4 py-2 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + t('common.cancel') + '</button>' +
+        '<button type="submit" class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">' + t('common.save') + '</button></div></form>';
+
+      document.getElementById('modal-host').innerHTML = UI.modal('student-modal', {
+        title: id ? t('students.editTitle') : t('students.newTitle'),
+        size: 'lg',
+        body: body,
+      });
+      UI.openModal('student-modal');
+    }
+
+    document.addEventListener('submit', function (e) {
+      const f = e.target.closest('[data-student-form]');
+      if (!f) return;
+      e.preventDefault();
+      const t = UI.t;
+      const d = Object.fromEntries(new FormData(f).entries());
+      const err = f.querySelector('[data-form-error]');
+      if (!d.name || !d.registration || !d.classId || !d.guardianName) {
+        err.textContent = t('students.errors.name'); err.classList.remove('hidden'); return;
+      }
+      const payload = {
+        name: d.name,
+        registration: d.registration,
+        classId: Number(d.classId),
+        status: d.status,
+        birthDate: d.birthDate || '2012-01-01',
+        phone: d.phone,
+        email: d.email,
+        guardian: { name: d.guardianName, relation: d.guardianRelation, phone: d.guardianPhone, email: d.guardianEmail },
+      };
+      if (editingId) { School.updateStudent(editingId, payload); UI.notify(t('students.updated'), 'success'); }
+      else { payload.enrolledAt = new Date().toISOString().slice(0, 10); School.addStudent(payload); UI.notify(t('students.created'), 'success'); }
+      UI.closeModal('student-modal');
+      renderPage();
+    });
+
+    // ---- Student drawer (tabs) ----
+    function openStudentDrawer() {
+      const s = School.get();
+      const stu = s.students.find(function (x) { return x.id === drawerStudentId; });
+      if (!stu) return;
+      const t = UI.t, icon = UI.icon;
+      const drawerEl = document.getElementById('student-drawer');
+      const header =
+        '<header class="flex items-start gap-4 border-b border-themed p-5">' + UI.avatar(stu.photo, stu.name, 'lg') +
+        '<div class="min-w-0 flex-1"><h3 class="truncate text-lg font-semibold text-heading">' + stu.name + '</h3><p class="text-xs text-muted">' + stu.registration + '</p>' +
+        '<div class="mt-2">' + UI.statusPill('student', stu.status) + '</div></div>' +
+        '<button type="button" data-drawer-close aria-label="' + t('common.close') + '" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">' + icon('x', { size: 20 }) + '</button></header>';
+      drawerEl.querySelector('[data-drawer-header]').innerHTML = header;
+      drawerEl.querySelector('[data-drawer-body]').innerHTML = UI.tabs(drawerTabs(), drawerTab);
+      UI.openDrawer('student-drawer');
+      renderDrawerTab(drawerTab);
+    }
+
+    function drawerTabs() {
+      const t = UI.t;
+      return [
+        { label: t('students.tabs.info'), icon: 'user' },
+        { label: t('students.tabs.guardian'), icon: 'users' },
+        { label: t('students.tabs.grades'), icon: 'book' },
+        { label: t('students.tabs.attendance'), icon: 'calendar-check' },
+        { label: t('students.tabs.finance'), icon: 'dollar' },
+      ];
+    }
+
+    function infoRow(label, value) {
+      return '<div class="flex items-start justify-between gap-4"><dt class="text-muted">' + label + '</dt><dd class="text-right font-medium text-heading">' + value + '</dd></div>';
+    }
+
+    function drawerTabContent(idx) {
+      const t = UI.t, icon = UI.icon;
+      const s = School.get();
+      const stu = s.students.find(function (x) { return x.id === drawerStudentId; });
+      const cls = s.classes.find(function (c) { return c.id === stu.classId; });
+      if (idx === 0) {
+        return '<dl class="space-y-3 text-sm">' +
+          infoRow(t('students.registration'), stu.registration) +
+          infoRow(t('students.class'), Query.className(s.classes, stu.classId)) +
+          infoRow(t('students.birthDate'), UI.fmtDate(stu.birthDate) + ' (' + Format.ageFrom(stu.birthDate) + ')') +
+          infoRow(t('students.enrolledAt'), UI.fmtDate(stu.enrolledAt)) +
+          infoRow(t('students.phone'), stu.phone) +
+          infoRow(t('students.email'), stu.email) + '</dl>';
+      }
+      if (idx === 1) {
+        return '<dl class="space-y-3 text-sm">' +
+          infoRow(t('students.guardian.name'), stu.guardian.name) +
+          infoRow(t('students.guardian.relation'), t('students.relations.' + stu.guardian.relation)) +
+          infoRow(t('students.guardian.phone'), stu.guardian.phone) +
+          infoRow(t('students.guardian.email'), stu.guardian.email) + '</dl>';
+      }
+      if (idx === 2) {
+        if (!cls) return '<p class="text-sm text-muted">' + t('common.noResults') + '</p>';
+        return UI.reportCard(Query.reportCard(s.grades, stu, cls, s.subjects), Query.studentOverall(s.grades, stu.id));
+      }
+      if (idx === 3) {
+        const ATT_COLOR = { present: 'text-success-600', absent: 'text-error-600', justified: 'text-warning-600' };
+        const history = Query.attendanceForStudent(s.attendance, stu.id);
+        return '<div><div class="mb-4 flex items-center gap-2 rounded-xl border border-themed p-4">' + icon('calendar-check', { size: 20, className: 'text-brand-500' }) +
+          '<span class="text-sm text-muted">' + t('attendance.rate') + '</span><span class="ml-auto text-lg font-bold text-heading">' + Query.attendanceRate(s.attendance, stu.id) + '%</span></div>' +
+          '<ul class="divide-y divide-themed text-sm">' + history.slice(0, 12).map(function (a) {
+            return '<li class="flex items-center justify-between py-2.5"><span class="text-body">' + UI.fmtDate(a.date) + '</span><span class="font-medium ' + ATT_COLOR[a.status] + '">' + t('attendance.statuses.' + a.status) + '</span></li>';
+          }).join('') + '</ul></div>';
+      }
+      // finance
+      return '<ul class="divide-y divide-themed text-sm">' + Query.tuitionForStudent(s.tuition, stu.id).map(function (tt) {
+        return '<li class="flex items-center justify-between py-3"><div><p class="font-medium text-heading">' + UI.fmtCompetence(tt.competence) + '</p><p class="text-xs text-muted">' + UI.fmtCurrency(tt.amount) + '</p></div>' + UI.statusPill('tuition', tt.status) + '</li>';
+      }).join('') + '</ul>';
+    }
+
+    function renderDrawerTab(idx) {
+      const drawerEl = document.getElementById('student-drawer');
+      const wrap = drawerEl.querySelector('[data-tabs]');
+      if (!wrap) return;
+      wrap.querySelectorAll('[data-tab]').forEach(function (b, i) {
+        const active = i === idx;
+        b.className = 'flex items-center gap-2 whitespace-nowrap border-b-2 px-1 pb-3 text-sm font-medium transition ' +
+          (active ? 'border-brand-500 text-brand-600 dark:text-brand-400' : 'border-transparent text-muted hover:text-heading');
+      });
+      const panel = wrap.querySelector('[data-tab-panel]');
+      if (panel) panel.innerHTML = drawerTabContent(idx);
+    }
+
+    window.onTabChange = function (idx, wrap) {
+      // only the drawer uses tabs on this page
+      drawerTab = idx;
+      renderDrawerTab(idx);
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

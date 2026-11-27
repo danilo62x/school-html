@@ -1,0 +1,448 @@
+{
+  "brand": "Colegio Horizonte",
+  "common": {
+    "search": "Buscar",
+    "noResults": "No se encontraron resultados",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "close": "Cerrar",
+    "viewAll": "Ver todo",
+    "theme": "Tema",
+    "clearFilters": "Limpiar filtros"
+  },
+  "nav": {
+    "levels": "Niveles y Cursos",
+    "about": "Acerca de",
+    "contact": "Contacto",
+    "login": "Entrar",
+    "enroll": "Inscríbete",
+    "dashboard": "Panel"
+  },
+  "appNav": {
+    "main": "Principal",
+    "academic": "Académico",
+    "management": "Gestión",
+    "dashboard": "Panel",
+    "students": "Alumnos",
+    "classes": "Clases",
+    "grades": "Notas y Boletín",
+    "attendance": "Asistencia",
+    "teachers": "Profesores",
+    "finance": "Finanzas",
+    "settings": "Configuración",
+    "collapse": "Contraer menú",
+    "logout": "Salir",
+    "searchPlaceholder": "Buscar alumno, clase...",
+    "notifications": "Notificaciones",
+    "proTitle": "Finanzas",
+    "proDesc": "Controla la morosidad",
+    "viewFinance": "Ver finanzas"
+  },
+  "notifications": {
+    "enrollment": "Nueva matrícula: {{name}}",
+    "payment": "Pago recibido de {{name}}",
+    "meeting": "Reunión agendada — {{name}}"
+  },
+  "cookie": {
+    "title": "Usamos cookies",
+    "desc": "Utilizamos cookies para mejorar tu experiencia.",
+    "policy": "Política de privacidad",
+    "accept": "Aceptar",
+    "decline": "Rechazar"
+  },
+  "landing": {
+    "hero": {
+      "badge": "Matrículas 2026 abiertas",
+      "title": "Educación que forma ciudadanos para el futuro",
+      "subtitle": "Desde la educación infantil hasta el bachillerato, ofrecemos enseñanza de excelencia con acompañamiento individual e instalaciones completas.",
+      "ctaPrimary": "Inscríbete",
+      "ctaSecondary": "Agenda una visita",
+      "note": "Atención de lunes a viernes, de 7h a 18h."
+    },
+    "stats": {
+      "students": "Alumnos",
+      "years": "Años de historia",
+      "approval": "Aprobación universitaria",
+      "teachers": "Profesores"
+    },
+    "levels": {
+      "title": "Niveles de enseñanza",
+      "subtitle": "Un recorrido pedagógico continuo y coherente en cada etapa.",
+      "seeAll": "Ver todos los cursos",
+      "items": {
+        "infantil": { "title": "Educación Infantil", "range": "2 a 5 años", "desc": "Aprender jugando: lenguaje, socialización y desarrollo motor en un ambiente acogedor." },
+        "fundamental": { "title": "Educación Primaria", "range": "6 a 14 años", "desc": "Base sólida en todas las áreas, con proyectos interdisciplinarios y lectura." },
+        "medio": { "title": "Bachillerato", "range": "15 a 17 años", "desc": "Preparación para exámenes con electivas, orientación vocacional y protagonismo." }
+      }
+    },
+    "features": {
+      "title": "Por qué elegir el Colegio Horizonte",
+      "subtitle": "Diferenciales que marcan la trayectoria de tu hijo.",
+      "items": {
+        "faculty": { "title": "Docentes calificados", "desc": "Profesores especialistas comprometidos con cada alumno." },
+        "classes": { "title": "Clases reducidas", "desc": "Atención individual con pocos alumnos por aula." },
+        "structure": { "title": "Instalaciones completas", "desc": "Laboratorios, biblioteca, canchas, auditorio y comedor." },
+        "integral": { "title": "Jornada completa", "desc": "Actividades complementarias, deportes y apoyo de tareas." },
+        "bilingual": { "title": "Programa bilingüe", "desc": "Inglés integrado al currículo desde infantil." },
+        "safety": { "title": "Ambiente seguro", "desc": "Monitoreo, control de acceso y equipo preparado." }
+      }
+    },
+    "testimonials": {
+      "title": "Lo que dicen las familias",
+      "items": {
+        "t1": { "quote": "Mi hijo ha crecido mucho. El seguimiento es cercano y los profesores son atentos.", "author": "Claudia Ferreira", "role": "Madre de 7º grado" },
+        "t2": { "quote": "Las instalaciones y el programa bilingüe fueron decisivos. Lo recomiendo totalmente.", "author": "Roberto Andrade", "role": "Padre de 3º grado" },
+        "t3": { "quote": "Excelente preparación para los exámenes. Mi hija entró a la universidad que soñaba.", "author": "Fernanda Dias", "role": "Madre de bachillerato" }
+      }
+    },
+    "cta": {
+      "title": "Asegura el cupo de tu hijo para 2026",
+      "subtitle": "Las clases tienen cupos limitados. Inscríbete o agenda una visita.",
+      "enroll": "Inscribirse",
+      "visit": "Agendar visita"
+    },
+    "footer": {
+      "tagline": "Casi cuatro décadas formando personas con excelencia, ética y afecto.",
+      "rights": "Todos los derechos reservados.",
+      "privacy": "Privacidad",
+      "docs": "Documentos",
+      "help": "Ayuda"
+    }
+  },
+  "courses": {
+    "title": "Niveles y Cursos",
+    "subtitle": "Conoce el recorrido pedagógico de cada etapa.",
+    "items": {
+      "infantil": "Enfoque en el desarrollo integral mediante el juego, el lenguaje oral y la socialización.",
+      "fundamental": "Currículo completo con proyectos, lectura e iniciación científica.",
+      "medio": "Itinerarios formativos, electivas y preparación intensiva para exámenes de ingreso."
+    },
+    "ctaTitle": "¿Te interesa?",
+    "ctaDesc": "Habla con nuestro equipo de admisiones y resuelve tus dudas."
+  },
+  "about": {
+    "title": "Acerca del Colegio",
+    "subtitle": "Casi 40 años dedicados a la educación que transforma.",
+    "mission": { "title": "Misión", "body": "Promover una educación de excelencia que desarrolla competencias académicas, socioemocionales y éticas, formando ciudadanos autónomos y responsables." },
+    "vision": { "title": "Visión", "body": "Ser referencia en educación básica, reconocida por la calidad de la enseñanza y el cuidado de cada estudiante y familia." },
+    "valuesTitle": "Nuestros valores",
+    "values": {
+      "excellence": { "title": "Excelencia", "desc": "Búsqueda continua de calidad en todo lo que hacemos." },
+      "care": { "title": "Cuidado", "desc": "Acogida y atención individual a cada alumno." },
+      "citizenship": { "title": "Ciudadanía", "desc": "Formación de personas conscientes y participativas." },
+      "safety": { "title": "Seguridad", "desc": "Un ambiente protegido para aprender y convivir." }
+    }
+  },
+  "contact": {
+    "title": "Contacta la Secretaría",
+    "subtitle": "Estamos a tu disposición para atenderte.",
+    "info": {
+      "email": "Correo",
+      "phone": "Teléfono",
+      "address": "Dirección",
+      "addressValue": "Av. Paulista, 1000 — São Paulo, BR"
+    },
+    "form": {
+      "name": "Nombre",
+      "email": "Correo",
+      "subject": "Asunto",
+      "message": "Mensaje",
+      "send": "Enviar mensaje",
+      "sending": "Enviando...",
+      "success": "¡Mensaje enviado con éxito!",
+      "errors": {
+        "name": "Ingresa tu nombre",
+        "email": "Correo inválido",
+        "subject": "Ingresa el asunto",
+        "message": "El mensaje debe tener al menos 10 caracteres"
+      }
+    }
+  },
+  "auth": {
+    "loginTitle": "Acceso a la secretaría",
+    "loginSubtitle": "Entra para gestionar matrículas, notas y finanzas.",
+    "registerTitle": "Crear cuenta",
+    "registerSubtitle": "Regístrate para acceder al sistema.",
+    "forgotTitle": "Recuperar contraseña",
+    "forgotSubtitle": "Te enviaremos un enlace para restablecerla.",
+    "email": "Correo",
+    "password": "Contraseña",
+    "name": "Nombre completo",
+    "remember": "Recordarme",
+    "forgot": "¿Olvidaste la contraseña?",
+    "loginCta": "Entrar",
+    "loggingIn": "Entrando...",
+    "registerCta": "Crear cuenta",
+    "registering": "Creando...",
+    "forgotCta": "Enviar enlace",
+    "sending": "Enviando...",
+    "backToLogin": "Volver al inicio de sesión",
+    "noAccount": "¿No tienes cuenta?",
+    "hasAccount": "¿Ya tienes cuenta?",
+    "agree": "Acepto los términos de uso y la política de privacidad.",
+    "loginError": "No se pudo entrar. Verifica los datos.",
+    "loginSuccess": "¡Bienvenido de nuevo!",
+    "registerSuccess": "¡Cuenta creada con éxito!",
+    "forgotSuccess": "Si el correo existe, recibirás el enlace en instantes.",
+    "demoTitle": "Cuenta de demostración",
+    "demoHint": "Cualquier correo y contraseña funcionan en este modo.",
+    "errors": { "agree": "Debes aceptar los términos." }
+  },
+  "dashboard": {
+    "title": "Panel",
+    "welcome": "Hola {{name}} — aquí está el resumen de la escuela.",
+    "kpis": {
+      "activeStudents": "Alumnos activos",
+      "classes": "Clases",
+      "avgAttendance": "Asistencia media",
+      "defaultRate": "Morosidad"
+    },
+    "enrollmentTitle": "Matrículas por período",
+    "enrollmentLegend": "Matrículas",
+    "overallTitle": "Promedio general",
+    "overallDesc": "Promedio de todas las clases y materias",
+    "subjectAvgTitle": "Promedio por materia",
+    "announcements": "Avisos",
+    "overdueTitle": "Mensualidades atrasadas",
+    "noOverdue": "No hay mensualidades atrasadas."
+  },
+  "students": {
+    "title": "Alumnos",
+    "subtitle": "Gestiona matrículas, fichas y situación de los alumnos.",
+    "new": "Nuevo alumno",
+    "newTitle": "Nuevo alumno",
+    "editTitle": "Editar alumno",
+    "registration": "Matrícula",
+    "class": "Clase",
+    "birthDate": "Nacimiento",
+    "enrolledAt": "Matriculado el",
+    "phone": "Teléfono",
+    "email": "Correo",
+    "searchPlaceholder": "Buscar por nombre o matrícula",
+    "created": "¡Alumno creado!",
+    "updated": "¡Alumno actualizado!",
+    "removed": "Alumno eliminado.",
+    "columns": {
+      "name": "Alumno",
+      "class": "Clase",
+      "guardian": "Responsable",
+      "status": "Situación"
+    },
+    "fields": {
+      "name": "Nombre",
+      "registration": "Matrícula",
+      "class": "Clase",
+      "status": "Situación",
+      "birthDate": "Nacimiento",
+      "phone": "Teléfono",
+      "email": "Correo"
+    },
+    "filters": {
+      "allClasses": "Todas las clases",
+      "allStatuses": "Todas las situaciones"
+    },
+    "statuses": {
+      "active": "Activo",
+      "overdue": "Moroso",
+      "transferred": "Transferido"
+    },
+    "relations": {
+      "mother": "Madre",
+      "father": "Padre",
+      "guardian": "Responsable"
+    },
+    "guardian": {
+      "name": "Responsable",
+      "relation": "Parentesco",
+      "phone": "Teléfono",
+      "email": "Correo"
+    },
+    "tabs": {
+      "info": "Datos",
+      "guardian": "Responsable",
+      "grades": "Notas",
+      "attendance": "Asistencia",
+      "finance": "Finanzas"
+    },
+    "errors": {
+      "name": "Ingresa el nombre",
+      "registration": "Ingresa la matrícula",
+      "class": "Selecciona la clase",
+      "guardian": "Ingresa el responsable"
+    }
+  },
+  "classes": {
+    "title": "Clases",
+    "subtitle": "Organiza grados, turnos, aulas y profesores titulares.",
+    "new": "Nueva clase",
+    "newTitle": "Nueva clase",
+    "editTitle": "Editar clase",
+    "studentCount": "{{count}} alumnos",
+    "students": "Alumnos",
+    "studentsList": "Lista de alumnos",
+    "grid": "Malla de materias",
+    "created": "¡Clase creada!",
+    "updated": "¡Clase actualizada!",
+    "shifts": {
+      "morning": "Mañana",
+      "afternoon": "Tarde",
+      "evening": "Noche"
+    },
+    "fields": {
+      "name": "Nombre",
+      "grade": "Grado",
+      "shift": "Turno",
+      "room": "Aula",
+      "teacher": "Profesor titular"
+    },
+    "errors": {
+      "name": "Ingresa el nombre",
+      "grade": "Ingresa el grado"
+    }
+  },
+  "teachers": {
+    "title": "Profesores",
+    "subtitle": "Registro del cuerpo docente y sus materias.",
+    "new": "Nuevo profesor",
+    "newTitle": "Nuevo profesor",
+    "editTitle": "Editar profesor",
+    "created": "¡Profesor creado!",
+    "updated": "¡Profesor actualizado!",
+    "fields": {
+      "name": "Nombre",
+      "email": "Correo",
+      "phone": "Teléfono",
+      "subjects": "Materias"
+    },
+    "errors": {
+      "name": "Ingresa el nombre",
+      "email": "Correo inválido"
+    }
+  },
+  "grades": {
+    "title": "Notas y Boletín",
+    "subtitle": "Registra notas por clase, materia y bimestre, y consulta boletines.",
+    "tabs": {
+      "launch": "Registrar notas",
+      "report": "Boletín"
+    },
+    "student": "Alumno",
+    "subject": "Materia",
+    "score": "Nota",
+    "average": "Promedio",
+    "overallAverage": "Promedio general",
+    "classAverage": "Promedio de la clase",
+    "situation": "Situación",
+    "passing": "Aprobado",
+    "failing": "Recuperación",
+    "bimester": "{{n}}º Bimestre",
+    "bimesterShort": "{{n}}º B",
+    "saved": "¡Nota guardada!",
+    "empty": "Selecciona una clase y un alumno para ver el boletín."
+  },
+  "attendance": {
+    "title": "Asistencia",
+    "subtitle": "Registra la asistencia por clase y fecha.",
+    "rate": "Asistencia",
+    "total": "Total",
+    "saved": "¡Asistencia registrada!",
+    "statuses": {
+      "present": "Presente",
+      "absent": "Ausente",
+      "justified": "Justificada"
+    }
+  },
+  "finance": {
+    "title": "Finanzas",
+    "subtitle": "Mensualidades, cobros y morosidad.",
+    "registerPayment": "Registrar pago",
+    "paymentRegistered": "¡Pago registrado!",
+    "kpis": {
+      "received": "Recibido",
+      "pending": "Pendiente",
+      "overdue": "Atrasado",
+      "defaultRate": "Morosidad"
+    },
+    "filters": {
+      "allStatuses": "Todas las situaciones",
+      "allCompetences": "Todos los períodos"
+    },
+    "columns": {
+      "student": "Alumno",
+      "competence": "Período",
+      "amount": "Valor",
+      "dueDate": "Vencimiento",
+      "status": "Situación"
+    },
+    "statuses": {
+      "paid": "Pagada",
+      "pending": "Pendiente",
+      "overdue": "Atrasada"
+    }
+  },
+  "announcements": {
+    "kinds": {
+      "info": "Aviso",
+      "event": "Evento",
+      "warning": "Atención"
+    }
+  },
+  "settings": {
+    "title": "Configuración",
+    "subtitle": "Gestiona tu perfil y las preferencias de la escuela.",
+    "tabs": {
+      "profile": "Perfil",
+      "school": "Escuela",
+      "year": "Año escolar",
+      "notifications": "Notificaciones"
+    },
+    "profile": {
+      "name": "Nombre",
+      "email": "Correo",
+      "role": "Cargo",
+      "school": "Escuela",
+      "changePhoto": "Cambiar foto",
+      "save": "Guardar perfil",
+      "saved": "¡Perfil actualizado!"
+    },
+    "school": {
+      "name": "Nombre de la escuela",
+      "cnpj": "ID fiscal",
+      "phone": "Teléfono",
+      "address": "Dirección",
+      "saved": "¡Datos de la escuela guardados!"
+    },
+    "year": {
+      "year": "Año escolar",
+      "start": "Inicio",
+      "end": "Fin",
+      "system": "Sistema de evaluación",
+      "bimester": "Bimestral",
+      "trimester": "Trimestral",
+      "semester": "Semestral",
+      "passing": "Promedio de aprobación",
+      "saved": "¡Año escolar guardado!"
+    },
+    "notifications": {
+      "email": "Notificaciones por correo",
+      "emailDesc": "Recibe comunicados importantes por correo.",
+      "sms": "Notificaciones por SMS",
+      "smsDesc": "Avisos urgentes vía mensaje de texto.",
+      "payments": "Alertas de pago",
+      "paymentsDesc": "Avisos sobre vencimientos y morosidad.",
+      "grades": "Publicación de notas",
+      "gradesDesc": "Recibe aviso cuando se publiquen los boletines.",
+      "saved": "¡Preferencias guardadas!"
+    }
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "desc": "La página que buscas no existe o fue movida.",
+    "home": "Ir al inicio",
+    "dashboard": "Ir al panel"
+  }
+}

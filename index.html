@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Escola — Gestão & Secretaria</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/school.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const LEVELS = [
+      { icon: 'book-open', key: 'infantil' },
+      { icon: 'book', key: 'fundamental' },
+      { icon: 'graduation-cap', key: 'medio' },
+    ];
+    const FEATURES = [
+      { icon: 'award', key: 'faculty' },
+      { icon: 'users', key: 'classes' },
+      { icon: 'building', key: 'structure' },
+      { icon: 'calendar-check', key: 'integral' },
+      { icon: 'globe', key: 'bilingual' },
+      { icon: 'shield-check', key: 'safety' },
+    ];
+    const STATS = [
+      { value: '1.2k', key: 'students' },
+      { value: '38', key: 'years' },
+      { value: '98%', key: 'approval' },
+      { value: '85+', key: 'teachers' },
+    ];
+    const TESTIMONIALS = ['t1', 't2', 't3'];
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+
+      const hero =
+        '<section class="relative overflow-hidden"><div class="absolute inset-0 -z-10"><div class="absolute -top-40 left-1/2 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full bg-brand-200/40 blur-3xl dark:bg-brand-500/10"></div></div>' +
+        '<div class="mx-auto max-w-7xl px-4 pb-16 pt-16 sm:px-6 lg:px-8 lg:pt-24"><div class="mx-auto max-w-3xl text-center">' +
+        '<span class="surface-card inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium text-brand-600"><span class="h-1.5 w-1.5 rounded-full bg-brand-500"></span>' + t('landing.hero.badge') + '</span>' +
+        '<h1 class="mt-6 text-4xl font-bold tracking-tight text-heading sm:text-5xl lg:text-6xl">' + t('landing.hero.title') + '</h1>' +
+        '<p class="mx-auto mt-5 max-w-2xl text-lg text-muted">' + t('landing.hero.subtitle') + '</p>' +
+        '<div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">' +
+        '<a href="registro.html" class="flex h-12 items-center justify-center gap-2 rounded-lg bg-brand-500 px-6 text-sm font-semibold text-white shadow-theme-md transition hover:bg-brand-600">' + t('landing.hero.ctaPrimary') + icon('arrow-right', { size: 18 }) + '</a>' +
+        '<a href="contato.html" class="surface-card flex h-12 items-center justify-center rounded-lg border px-6 text-sm font-semibold text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' + t('landing.hero.ctaSecondary') + '</a></div>' +
+        '<p class="mt-4 text-xs text-muted">' + t('landing.hero.note') + '</p></div>' +
+        '<div class="mt-16 grid grid-cols-2 gap-4 sm:grid-cols-4">' + STATS.map(function (s) {
+          return '<div class="surface-card rounded-2xl border p-5 text-center"><p class="text-2xl font-bold text-heading sm:text-3xl">' + s.value + '</p><p class="mt-1 text-xs text-muted">' + t('landing.stats.' + s.key) + '</p></div>';
+        }).join('') + '</div></div></section>';
+
+      const levels =
+        '<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"><div class="mx-auto max-w-2xl text-center"><h2 class="text-3xl font-bold text-heading">' + t('landing.levels.title') + '</h2><p class="mt-3 text-muted">' + t('landing.levels.subtitle') + '</p></div>' +
+        '<div class="mt-12 grid gap-6 md:grid-cols-3">' + LEVELS.map(function (l) {
+          return '<div class="surface-card rounded-2xl border p-6 transition hover:shadow-theme-md"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-500 dark:bg-brand-500/15">' + icon(l.icon, { size: 24 }) + '</span>' +
+            '<h3 class="mt-5 text-lg font-semibold text-heading">' + t('landing.levels.items.' + l.key + '.title') + '</h3>' +
+            '<p class="mt-1 text-xs font-medium text-brand-600">' + t('landing.levels.items.' + l.key + '.range') + '</p>' +
+            '<p class="mt-2 text-sm text-muted">' + t('landing.levels.items.' + l.key + '.desc') + '</p></div>';
+        }).join('') + '</div>' +
+        '<div class="mt-8 text-center"><a href="cursos.html" class="inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:text-brand-700">' + t('landing.levels.seeAll') + icon('arrow-right', { size: 16 }) + '</a></div></section>';
+
+      const features =
+        '<section class="surface-card border-y border-themed"><div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"><div class="mx-auto max-w-2xl text-center"><h2 class="text-3xl font-bold text-heading">' + t('landing.features.title') + '</h2><p class="mt-3 text-muted">' + t('landing.features.subtitle') + '</p></div>' +
+        '<div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">' + FEATURES.map(function (f) {
+          return '<div class="rounded-2xl border border-themed p-6"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-500 dark:bg-brand-500/15">' + icon(f.icon, { size: 24 }) + '</span>' +
+            '<h3 class="mt-5 text-lg font-semibold text-heading">' + t('landing.features.items.' + f.key + '.title') + '</h3>' +
+            '<p class="mt-2 text-sm text-muted">' + t('landing.features.items.' + f.key + '.desc') + '</p></div>';
+        }).join('') + '</div></div></section>';
+
+      const testimonials =
+        '<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"><h2 class="text-center text-3xl font-bold text-heading">' + t('landing.testimonials.title') + '</h2>' +
+        '<div class="mt-12 grid gap-6 md:grid-cols-3">' + TESTIMONIALS.map(function (q, i) {
+          var stars = '';
+          for (var s = 0; s < 5; s++) stars += icon('star', { size: 16, className: 'fill-current' });
+          return '<figure class="surface-card rounded-2xl border p-6"><div class="flex gap-1 text-warning-500">' + stars + '</div>' +
+            '<blockquote class="mt-4 text-sm text-body">"' + t('landing.testimonials.items.' + q + '.quote') + '"</blockquote>' +
+            '<figcaption class="mt-4 flex items-center gap-3"><img src="https://images.unsplash.com/photo-' + ['1500648767791-00dcc994a43e','1494790108377-be9c29b29330','1507003211169-0a1dd7228f2d','1438761681033-6461ffad8d80'][i % 4] + '?w=64&h=64&fit=crop&q=70&auto=format" alt="" class="h-10 w-10 rounded-full object-cover"/>' +
+            '<div><p class="text-sm font-semibold text-heading">' + t('landing.testimonials.items.' + q + '.author') + '</p><p class="text-xs text-muted">' + t('landing.testimonials.items.' + q + '.role') + '</p></div></figcaption></figure>';
+        }).join('') + '</div></section>';
+
+      const cta =
+        '<section class="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8"><div class="overflow-hidden rounded-3xl bg-brand-500 px-6 py-14 text-center">' +
+        '<h2 class="text-3xl font-bold text-white">' + t('landing.cta.title') + '</h2><p class="mx-auto mt-3 max-w-xl text-brand-50">' + t('landing.cta.subtitle') + '</p>' +
+        '<div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">' +
+        '<a href="registro.html" class="inline-flex h-12 items-center justify-center rounded-lg bg-white px-6 text-sm font-semibold text-brand-600 transition hover:bg-brand-50">' + t('landing.cta.enroll') + '</a>' +
+        '<a href="contato.html" class="inline-flex h-12 items-center justify-center rounded-lg border border-white/40 px-6 text-sm font-semibold text-white transition hover:bg-white/10">' + t('landing.cta.visit') + '</a></div></div></section>';
+
+      document.getElementById('page').innerHTML = hero + levels + features + testimonials + cta;
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

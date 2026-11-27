@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Notas & Boletim — Escola — Gestão & Secretaria</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/school.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const BIMESTERS = [1, 2, 3, 4];
+    const selectCls = 'h-11 rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+    let tab = 0;
+    // launch selectors
+    let classId = 0, subjectId = 0, bimester = 1;
+    // report selectors
+    let rClassId = 0, rStudentId = 0;
+
+    function init() {
+      const s = School.get();
+      classId = s.classes[0] ? s.classes[0].id : 0;
+      rClassId = classId;
+      const cls = s.classes.find(function (c) { return c.id === classId; });
+      subjectId = cls && cls.subjectIds[0] ? cls.subjectIds[0] : (s.subjects[0] ? s.subjects[0].id : 0);
+      const inClass = Query.studentsInClass(s.students, rClassId);
+      rStudentId = inClass[0] ? inClass[0].id : 0;
+    }
+
+    function availableSubjects() {
+      const s = School.get();
+      const cls = s.classes.find(function (c) { return c.id === classId; });
+      return cls ? s.subjects.filter(function (sub) { return cls.subjectIds.includes(sub.id); }) : s.subjects;
+    }
+
+    function classSelect(name, value) {
+      const s = School.get();
+      return '<select data-sel="' + name + '" class="' + selectCls + '">' + s.classes.map(function (c) {
+        return '<option value="' + c.id + '"' + (c.id === value ? ' selected' : '') + '>' + c.name + '</option>';
+      }).join('') + '</select>';
+    }
+
+    function launchContent() {
+      const t = UI.t;
+      const s = School.get();
+      const cls = s.classes.find(function (c) { return c.id === classId; });
+      const eff = cls && cls.subjectIds.includes(subjectId) ? subjectId : (cls ? cls.subjectIds[0] : subjectId);
+      subjectId = eff;
+      const subjOpts = availableSubjects().map(function (sub) { return '<option value="' + sub.id + '"' + (sub.id === eff ? ' selected' : '') + '>' + sub.name + '</option>'; }).join('');
+      const bimOpts = BIMESTERS.map(function (b) { return '<option value="' + b + '"' + (b === bimester ? ' selected' : '') + '>' + t('grades.bimester', { n: b }) + '</option>'; }).join('');
+      const rows = cls ? Query.classGrades(s.grades, s.students, classId, eff, bimester) : [];
+      return '<div class="space-y-4"><div class="flex flex-wrap gap-3">' +
+        classSelect('launchClass', classId) +
+        '<select data-sel="launchSubject" class="' + selectCls + '">' + subjOpts + '</select>' +
+        '<select data-sel="launchBimester" class="' + selectCls + '">' + bimOpts + '</select></div>' +
+        UI.gradeTable(rows) + '</div>';
+    }
+
+    function reportContent() {
+      const t = UI.t;
+      const s = School.get();
+      const cls = s.classes.find(function (c) { return c.id === rClassId; });
+      const inClass = Query.studentsInClass(s.students, rClassId);
+      if (!inClass.find(function (st) { return st.id === rStudentId; })) rStudentId = inClass[0] ? inClass[0].id : 0;
+      const stu = s.students.find(function (st) { return st.id === rStudentId; }) || inClass[0];
+      const studentOpts = inClass.map(function (st) { return '<option value="' + st.id + '"' + (st.id === rStudentId ? ' selected' : '') + '>' + st.name + '</option>'; }).join('');
+      let card;
+      if (cls && stu) card = UI.reportCard(Query.reportCard(s.grades, stu, cls, s.subjects), Query.studentOverall(s.grades, stu.id));
+      else card = UI.emptyState({ icon: 'book', title: t('grades.empty') });
+      return '<div class="space-y-4"><div class="flex flex-wrap gap-3">' +
+        classSelect('reportClass', rClassId) +
+        '<select data-sel="reportStudent" class="' + selectCls + '">' + studentOpts + '</select></div>' + card + '</div>';
+    }
+
+    function tabItems() {
+      const t = UI.t;
+      return [
+        { label: t('grades.tabs.launch'), icon: 'clipboard-list' },
+        { label: t('grades.tabs.report'), icon: 'book' },
+      ];
+    }
+
+    function renderTab() {
+      const wrap = document.querySelector('[data-tabs]');
+      if (!wrap) return;
+      wrap.querySelectorAll('[data-tab]').forEach(function (b, i) {
+        const active = i === tab;
+        b.className = 'flex items-center gap-2 whitespace-nowrap border-b-2 px-1 pb-3 text-sm font-medium transition ' +
+          (active ? 'border-brand-500 text-brand-600 dark:text-brand-400' : 'border-transparent text-muted hover:text-heading');
+      });
+      const panel = wrap.querySelector('[data-tab-panel]');
+      if (panel) panel.innerHTML = tab === 0 ? launchContent() : reportContent();
+    }
+
+    window.renderPage = function () {
+      const t = UI.t;
+      if (!classId) init();
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('grades.title'), subtitle: t('grades.subtitle') }) +
+        '<div class="surface-card rounded-2xl border p-6">' + UI.tabs(tabItems(), tab) + '</div>';
+      renderTab();
+    };
+
+    window.onTabChange = function (idx) { tab = idx; renderTab(); };
+
+    document.addEventListener('change', function (e) {
+      const sel = e.target.closest('[data-sel]');
+      if (!sel) return;
+      const name = sel.getAttribute('data-sel');
+      const v = Number(sel.value);
+      if (name === 'launchClass') { classId = v; const cls = School.get().classes.find(function (c) { return c.id === v; }); subjectId = cls && cls.subjectIds[0] ? cls.subjectIds[0] : subjectId; }
+      else if (name === 'launchSubject') subjectId = v;
+      else if (name === 'launchBimester') bimester = v;
+      else if (name === 'reportClass') { rClassId = v; const inClass = Query.studentsInClass(School.get().students, v); rStudentId = inClass[0] ? inClass[0].id : 0; }
+      else if (name === 'reportStudent') rStudentId = v;
+      renderTab();
+    });
+
+    document.addEventListener('change', function (e) {
+      const inp = e.target.closest('[data-grade-input]');
+      if (!inp) return;
+      const t = UI.t;
+      const sid = Number(inp.getAttribute('data-grade-input'));
+      let score = null;
+      if (inp.value.trim() !== '') {
+        let n = Number(inp.value.replace(',', '.'));
+        if (isNaN(n)) return;
+        n = Math.max(0, Math.min(10, Math.round(n * 10) / 10));
+        score = n;
+      }
+      School.setGrade(sid, subjectId, bimester, score);
+      UI.notify(t('grades.saved'), 'success');
+      renderTab();
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

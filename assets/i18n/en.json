@@ -1,0 +1,448 @@
+{
+  "brand": "Horizon School",
+  "common": {
+    "search": "Search",
+    "noResults": "No results found",
+    "previous": "Previous",
+    "next": "Next",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "close": "Close",
+    "viewAll": "View all",
+    "theme": "Theme",
+    "clearFilters": "Clear filters"
+  },
+  "nav": {
+    "levels": "Levels & Programs",
+    "about": "About",
+    "contact": "Contact",
+    "login": "Sign in",
+    "enroll": "Enroll now",
+    "dashboard": "Dashboard"
+  },
+  "appNav": {
+    "main": "Main",
+    "academic": "Academic",
+    "management": "Management",
+    "dashboard": "Dashboard",
+    "students": "Students",
+    "classes": "Classes",
+    "grades": "Grades & Report",
+    "attendance": "Attendance",
+    "teachers": "Teachers",
+    "finance": "Finance",
+    "settings": "Settings",
+    "collapse": "Collapse menu",
+    "logout": "Sign out",
+    "searchPlaceholder": "Search student, class...",
+    "notifications": "Notifications",
+    "proTitle": "Finance",
+    "proDesc": "Track overdue payments",
+    "viewFinance": "View finance"
+  },
+  "notifications": {
+    "enrollment": "New enrollment: {{name}}",
+    "payment": "Payment received from {{name}}",
+    "meeting": "Meeting scheduled — {{name}}"
+  },
+  "cookie": {
+    "title": "We use cookies",
+    "desc": "We use cookies to improve your experience.",
+    "policy": "Privacy policy",
+    "accept": "Accept",
+    "decline": "Decline"
+  },
+  "landing": {
+    "hero": {
+      "badge": "2026 enrollment open",
+      "title": "Education that shapes citizens for the future",
+      "subtitle": "From early years to high school, we deliver excellent teaching with individual support and complete facilities.",
+      "ctaPrimary": "Enroll now",
+      "ctaSecondary": "Schedule a visit",
+      "note": "Office hours Monday to Friday, 7am to 6pm."
+    },
+    "stats": {
+      "students": "Students",
+      "years": "Years of history",
+      "approval": "College approval",
+      "teachers": "Teachers"
+    },
+    "levels": {
+      "title": "Education levels",
+      "subtitle": "A continuous, coherent learning path for every stage.",
+      "seeAll": "See all programs",
+      "items": {
+        "infantil": { "title": "Early Childhood", "range": "Ages 2–5", "desc": "Learning through play: language, socialization and motor development in a welcoming space." },
+        "fundamental": { "title": "Elementary & Middle", "range": "Ages 6–14", "desc": "A solid foundation across all subjects, with interdisciplinary projects and reading." },
+        "medio": { "title": "High School", "range": "Ages 15–17", "desc": "Exam preparation with electives, career guidance and student leadership." }
+      }
+    },
+    "features": {
+      "title": "Why choose Horizon School",
+      "subtitle": "What sets your child's journey apart.",
+      "items": {
+        "faculty": { "title": "Qualified faculty", "desc": "Specialist teachers committed to every student." },
+        "classes": { "title": "Small classes", "desc": "Individual attention with few students per room." },
+        "structure": { "title": "Complete facilities", "desc": "Labs, library, courts, auditorium and cafeteria." },
+        "integral": { "title": "Full-day program", "desc": "Extra activities, sports and homework support." },
+        "bilingual": { "title": "Bilingual program", "desc": "English integrated into the curriculum from early years." },
+        "safety": { "title": "Safe environment", "desc": "Monitoring, access control and a trained team." }
+      }
+    },
+    "testimonials": {
+      "title": "What families say",
+      "items": {
+        "t1": { "quote": "My son has grown so much. The follow-up is close and the teachers are caring.", "author": "Claudia Ferreira", "role": "7th grade parent" },
+        "t2": { "quote": "The facilities and bilingual program were decisive for us. Highly recommend.", "author": "Roberto Andrade", "role": "3rd grade parent" },
+        "t3": { "quote": "Excellent college-exam prep. My daughter got into her dream university.", "author": "Fernanda Dias", "role": "High school parent" }
+      }
+    },
+    "cta": {
+      "title": "Secure your child's spot for 2026",
+      "subtitle": "Classes have limited seats. Enroll or schedule a visit.",
+      "enroll": "Enroll",
+      "visit": "Schedule a visit"
+    },
+    "footer": {
+      "tagline": "Nearly four decades shaping people with excellence, ethics and care.",
+      "rights": "All rights reserved.",
+      "privacy": "Privacy",
+      "docs": "Documents",
+      "help": "Help"
+    }
+  },
+  "courses": {
+    "title": "Levels & Programs",
+    "subtitle": "Explore the learning path for each stage.",
+    "items": {
+      "infantil": "Focused on holistic development through play, oral language and socialization.",
+      "fundamental": "A complete curriculum with projects, reading and early science.",
+      "medio": "Formative pathways, electives and intensive preparation for entrance exams."
+    },
+    "ctaTitle": "Interested?",
+    "ctaDesc": "Talk to our admissions team and clear your doubts."
+  },
+  "about": {
+    "title": "About the School",
+    "subtitle": "Nearly 40 years devoted to transformative education.",
+    "mission": { "title": "Mission", "body": "To deliver excellent education that develops academic, social-emotional and ethical skills, shaping autonomous, responsible citizens." },
+    "vision": { "title": "Vision", "body": "To be a reference in basic education, recognized for teaching quality and care for every student and family." },
+    "valuesTitle": "Our values",
+    "values": {
+      "excellence": { "title": "Excellence", "desc": "A constant pursuit of quality in everything we do." },
+      "care": { "title": "Care", "desc": "Welcome and individual attention to each student." },
+      "citizenship": { "title": "Citizenship", "desc": "Shaping aware and engaged people." },
+      "safety": { "title": "Safety", "desc": "A protected place to learn and live together." }
+    }
+  },
+  "contact": {
+    "title": "Contact the Office",
+    "subtitle": "We're here to help you.",
+    "info": {
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "addressValue": "1000 Paulista Ave — São Paulo, BR"
+    },
+    "form": {
+      "name": "Name",
+      "email": "Email",
+      "subject": "Subject",
+      "message": "Message",
+      "send": "Send message",
+      "sending": "Sending...",
+      "success": "Message sent successfully!",
+      "errors": {
+        "name": "Enter your name",
+        "email": "Invalid email",
+        "subject": "Enter the subject",
+        "message": "Message must be at least 10 characters"
+      }
+    }
+  },
+  "auth": {
+    "loginTitle": "Office access",
+    "loginSubtitle": "Sign in to manage enrollments, grades and finance.",
+    "registerTitle": "Create account",
+    "registerSubtitle": "Sign up to access the system.",
+    "forgotTitle": "Reset password",
+    "forgotSubtitle": "We'll send you a link to reset your password.",
+    "email": "Email",
+    "password": "Password",
+    "name": "Full name",
+    "remember": "Remember me",
+    "forgot": "Forgot password?",
+    "loginCta": "Sign in",
+    "loggingIn": "Signing in...",
+    "registerCta": "Create account",
+    "registering": "Creating...",
+    "forgotCta": "Send link",
+    "sending": "Sending...",
+    "backToLogin": "Back to sign in",
+    "noAccount": "No account?",
+    "hasAccount": "Already have an account?",
+    "agree": "I agree to the terms of use and privacy policy.",
+    "loginError": "Could not sign in. Check your details.",
+    "loginSuccess": "Welcome back!",
+    "registerSuccess": "Account created successfully!",
+    "forgotSuccess": "If the email exists, you'll get the link shortly.",
+    "demoTitle": "Demo account",
+    "demoHint": "Any email and password work in this mode.",
+    "errors": { "agree": "You must accept the terms." }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Hi {{name}} — here's the school overview.",
+    "kpis": {
+      "activeStudents": "Active students",
+      "classes": "Classes",
+      "avgAttendance": "Avg. attendance",
+      "defaultRate": "Default rate"
+    },
+    "enrollmentTitle": "Enrollments over time",
+    "enrollmentLegend": "Enrollments",
+    "overallTitle": "Overall average",
+    "overallDesc": "Average across all classes and subjects",
+    "subjectAvgTitle": "Average by subject",
+    "announcements": "Announcements",
+    "overdueTitle": "Overdue tuition",
+    "noOverdue": "No overdue tuition."
+  },
+  "students": {
+    "title": "Students",
+    "subtitle": "Manage enrollments, profiles and student status.",
+    "new": "New student",
+    "newTitle": "New student",
+    "editTitle": "Edit student",
+    "registration": "Registration",
+    "class": "Class",
+    "birthDate": "Birth date",
+    "enrolledAt": "Enrolled on",
+    "phone": "Phone",
+    "email": "Email",
+    "searchPlaceholder": "Search by name or registration",
+    "created": "Student created!",
+    "updated": "Student updated!",
+    "removed": "Student removed.",
+    "columns": {
+      "name": "Student",
+      "class": "Class",
+      "guardian": "Guardian",
+      "status": "Status"
+    },
+    "fields": {
+      "name": "Name",
+      "registration": "Registration",
+      "class": "Class",
+      "status": "Status",
+      "birthDate": "Birth date",
+      "phone": "Phone",
+      "email": "Email"
+    },
+    "filters": {
+      "allClasses": "All classes",
+      "allStatuses": "All statuses"
+    },
+    "statuses": {
+      "active": "Active",
+      "overdue": "Overdue",
+      "transferred": "Transferred"
+    },
+    "relations": {
+      "mother": "Mother",
+      "father": "Father",
+      "guardian": "Guardian"
+    },
+    "guardian": {
+      "name": "Guardian",
+      "relation": "Relation",
+      "phone": "Phone",
+      "email": "Email"
+    },
+    "tabs": {
+      "info": "Details",
+      "guardian": "Guardian",
+      "grades": "Grades",
+      "attendance": "Attendance",
+      "finance": "Finance"
+    },
+    "errors": {
+      "name": "Enter the name",
+      "registration": "Enter the registration",
+      "class": "Select the class",
+      "guardian": "Enter the guardian"
+    }
+  },
+  "classes": {
+    "title": "Classes",
+    "subtitle": "Organize grades, shifts, rooms and homeroom teachers.",
+    "new": "New class",
+    "newTitle": "New class",
+    "editTitle": "Edit class",
+    "studentCount": "{{count}} students",
+    "students": "Students",
+    "studentsList": "Student list",
+    "grid": "Subject grid",
+    "created": "Class created!",
+    "updated": "Class updated!",
+    "shifts": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening"
+    },
+    "fields": {
+      "name": "Name",
+      "grade": "Grade",
+      "shift": "Shift",
+      "room": "Room",
+      "teacher": "Homeroom teacher"
+    },
+    "errors": {
+      "name": "Enter the name",
+      "grade": "Enter the grade"
+    }
+  },
+  "teachers": {
+    "title": "Teachers",
+    "subtitle": "Faculty records and their subjects.",
+    "new": "New teacher",
+    "newTitle": "New teacher",
+    "editTitle": "Edit teacher",
+    "created": "Teacher created!",
+    "updated": "Teacher updated!",
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "subjects": "Subjects"
+    },
+    "errors": {
+      "name": "Enter the name",
+      "email": "Invalid email"
+    }
+  },
+  "grades": {
+    "title": "Grades & Report",
+    "subtitle": "Enter grades by class, subject and term, and view report cards.",
+    "tabs": {
+      "launch": "Enter grades",
+      "report": "Report card"
+    },
+    "student": "Student",
+    "subject": "Subject",
+    "score": "Score",
+    "average": "Average",
+    "overallAverage": "Overall average",
+    "classAverage": "Class average",
+    "situation": "Status",
+    "passing": "Passing",
+    "failing": "Recovery",
+    "bimester": "Term {{n}}",
+    "bimesterShort": "T{{n}}",
+    "saved": "Grade saved!",
+    "empty": "Select a class and a student to view the report card."
+  },
+  "attendance": {
+    "title": "Attendance",
+    "subtitle": "Record attendance by class and date.",
+    "rate": "Attendance",
+    "total": "Total",
+    "saved": "Attendance recorded!",
+    "statuses": {
+      "present": "Present",
+      "absent": "Absent",
+      "justified": "Justified"
+    }
+  },
+  "finance": {
+    "title": "Finance",
+    "subtitle": "Tuition, payments and default rate.",
+    "registerPayment": "Register payment",
+    "paymentRegistered": "Payment registered!",
+    "kpis": {
+      "received": "Received",
+      "pending": "Pending",
+      "overdue": "Overdue",
+      "defaultRate": "Default rate"
+    },
+    "filters": {
+      "allStatuses": "All statuses",
+      "allCompetences": "All periods"
+    },
+    "columns": {
+      "student": "Student",
+      "competence": "Period",
+      "amount": "Amount",
+      "dueDate": "Due date",
+      "status": "Status"
+    },
+    "statuses": {
+      "paid": "Paid",
+      "pending": "Pending",
+      "overdue": "Overdue"
+    }
+  },
+  "announcements": {
+    "kinds": {
+      "info": "Notice",
+      "event": "Event",
+      "warning": "Alert"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your profile and school preferences.",
+    "tabs": {
+      "profile": "Profile",
+      "school": "School",
+      "year": "School year",
+      "notifications": "Notifications"
+    },
+    "profile": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "school": "School",
+      "changePhoto": "Change photo",
+      "save": "Save profile",
+      "saved": "Profile updated!"
+    },
+    "school": {
+      "name": "School name",
+      "cnpj": "Tax ID",
+      "phone": "Phone",
+      "address": "Address",
+      "saved": "School details saved!"
+    },
+    "year": {
+      "year": "School year",
+      "start": "Start",
+      "end": "End",
+      "system": "Grading system",
+      "bimester": "Bimonthly",
+      "trimester": "Trimester",
+      "semester": "Semester",
+      "passing": "Passing average",
+      "saved": "School year saved!"
+    },
+    "notifications": {
+      "email": "Email notifications",
+      "emailDesc": "Receive important notices by email.",
+      "sms": "SMS notifications",
+      "smsDesc": "Urgent alerts via text message.",
+      "payments": "Payment alerts",
+      "paymentsDesc": "Notices about due dates and defaults.",
+      "grades": "Grade publishing",
+      "gradesDesc": "Be notified when report cards are published.",
+      "saved": "Preferences saved!"
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "desc": "The page you're looking for doesn't exist or was moved.",
+    "home": "Go home",
+    "dashboard": "Go to dashboard"
+  }
+}

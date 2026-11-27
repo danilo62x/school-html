@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Professores — Escola — Gestão & Secretaria</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/school.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const field = 'h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+    let editingId = null;
+    let pickedSubjects = [];
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const s = School.get();
+      const cards = s.teachers.map(function (te) {
+        return UI.teacherCard(te, s.subjects, { editAttrs: 'data-edit-teacher="' + te.id + '"' });
+      }).join('');
+      const action = '<button type="button" data-new-teacher class="flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('plus', { size: 16 }) + ' ' + t('teachers.new') + '</button>';
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('teachers.title'), subtitle: t('teachers.subtitle'), action: action }) +
+        '<div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">' + cards + '</div>' +
+        '<div id="modal-host"></div>';
+    };
+
+    function lbl(txt) { return '<label class="mb-1.5 block text-sm font-medium text-heading">' + txt + '</label>'; }
+
+    function subjectPills() {
+      const s = School.get();
+      return s.subjects.map(function (sub) {
+        const checked = pickedSubjects.includes(sub.id);
+        return '<button type="button" data-toggle-subject="' + sub.id + '" class="rounded-full border px-3 py-1.5 text-xs font-medium transition ' +
+          (checked ? 'border-brand-500 bg-brand-50 text-brand-600 dark:bg-brand-500/15' : 'border-themed text-muted hover:text-heading') + '">' + sub.name + '</button>';
+      }).join('');
+    }
+
+    function openTeacherModal(id) {
+      const t = UI.t;
+      const s = School.get();
+      const te = id ? s.teachers.find(function (x) { return x.id === id; }) : null;
+      pickedSubjects = te ? te.subjectIds.slice() : [];
+      const body =
+        '<form data-teacher-form class="space-y-4">' +
+        '<div class="grid gap-4 sm:grid-cols-2"><div>' + lbl(t('teachers.fields.name')) + '<input name="name" required value="' + (te ? te.name : '') + '" placeholder="Helena Costa" class="' + field + '"/></div>' +
+        '<div>' + lbl(t('teachers.fields.email')) + '<input name="email" type="email" required value="' + (te ? te.email : '') + '" placeholder="prof@escola.com" class="' + field + '"/></div></div>' +
+        '<div>' + lbl(t('teachers.fields.phone')) + '<input name="phone" value="' + (te ? te.phone : '') + '" placeholder="+55 11 90000-0000" class="' + field + '"/></div>' +
+        '<div><p class="mb-2 text-sm font-medium text-heading">' + t('teachers.fields.subjects') + '</p><div data-subjects class="flex flex-wrap gap-2">' + subjectPills() + '</div></div>' +
+        '<p data-form-error class="hidden rounded-lg bg-error-50 px-4 py-2 text-sm text-error-600 dark:bg-error-500/15 dark:text-error-500"></p>' +
+        '<div class="flex justify-end gap-2 pt-2"><button type="button" data-modal-close class="rounded-lg border border-themed px-4 py-2 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + t('common.cancel') + '</button>' +
+        '<button type="submit" class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">' + t('common.save') + '</button></div></form>';
+      document.getElementById('modal-host').innerHTML = UI.modal('teacher-modal', { title: id ? t('teachers.editTitle') : t('teachers.newTitle'), size: 'lg', body: body });
+      UI.openModal('teacher-modal');
+    }
+
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-new-teacher]')) { editingId = null; openTeacherModal(null); return; }
+      const edit = e.target.closest('[data-edit-teacher]');
+      if (edit) { editingId = Number(edit.getAttribute('data-edit-teacher')); openTeacherModal(editingId); return; }
+      const sub = e.target.closest('[data-toggle-subject]');
+      if (sub) {
+        const id = Number(sub.getAttribute('data-toggle-subject'));
+        pickedSubjects = pickedSubjects.includes(id) ? pickedSubjects.filter(function (x) { return x !== id; }) : pickedSubjects.concat(id);
+        const host = document.querySelector('[data-subjects]');
+        if (host) host.innerHTML = subjectPills();
+        return;
+      }
+    });
+
+    document.addEventListener('submit', function (e) {
+      const f = e.target.closest('[data-teacher-form]');
+      if (!f) return;
+      e.preventDefault();
+      const t = UI.t;
+      const d = Object.fromEntries(new FormData(f).entries());
+      const err = f.querySelector('[data-form-error]');
+      if (!d.name) { err.textContent = t('teachers.errors.name'); err.classList.remove('hidden'); return; }
+      if (!d.email || d.email.indexOf('@') === -1) { err.textContent = t('teachers.errors.email'); err.classList.remove('hidden'); return; }
+      const payload = { name: d.name, email: d.email, phone: d.phone, subjectIds: pickedSubjects.slice() };
+      if (editingId) { School.updateTeacher(editingId, payload); UI.notify(t('teachers.updated'), 'success'); }
+      else { payload.hiredAt = new Date().toISOString().slice(0, 10); School.addTeacher(payload); UI.notify(t('teachers.created'), 'success'); }
+      UI.closeModal('teacher-modal');
+      renderPage();
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>
